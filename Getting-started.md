@@ -97,7 +97,7 @@ The profile is private: it holds your personal data. Never commit it to a public
 
 | Page | What goes in | Start with |
 |---|---|---|
-| `README.md` | The index and its settings: languages, target roles, CV paths, the send-email command, the pipeline format, the weekly invitation budget, the sources page, scripted sources, the Discovery log, Application queue and Source queue folders | All of it (`none` where you don't have the thing) |
+| `README.md` | The index and its settings: languages, target roles, CV paths, the send-email command, the pipeline format, the weekly invitation budget, the sources page, scripted sources, the Discovery log, Application queue (a folder, or a command with `add` / `list` / `count` / `set` whose records carry a status: `Queued`, `To decide`, `Blocked`…) and Source queue folders | All of it (`none` where you don't have the thing) |
 | `facts.md` | The external version of you: identity, experience, education, stories with numbers; an "Internal" section for what must never leak | Identity, experience, summary |
 | `rules.md` | Presentation, never-say, targeting (what to apply to, what to skip), outreach (LinkedIn plan, invitation rules), applications (Easy Apply, tailored CV, cover letter, companies to approve first, new free-text answers, optional video or audio), red flags, autonomy overrides | Targeting and red flags |
 | `answers.md` | The form answer bank: salary per context, work authorization, relocation, notice, degree, EEO | Before the first form |
