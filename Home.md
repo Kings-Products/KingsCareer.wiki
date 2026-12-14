@@ -51,7 +51,8 @@ The core is small: the plugin, a browser and a folder of markdown files. Everyth
 | ![Notion connector](https://img.shields.io/badge/Notion_connector-000000?logo=notion&logoColor=white) + the [kings-general](https://github.com/Kings-Platform/KingsAI/wiki/kings-general) plugin | Optional | A richer pipeline: shareable opportunity pages with the posting's text, private application pages, one page per selection process | The pipeline is a markdown table in the profile (the default); `opportunity-log` and `process-log` are skipped |
 | ![Gmail connector](https://img.shields.io/badge/Gmail_connector-EA4335?logo=gmail&logoColor=white), read-only | Optional | Inbox triage, recruiter threads for `process-log` | You tell Claude what arrived |
 | A local send-email command that attaches a file (e.g. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send`) | Optional | Email applications sent for you, with the CV attached — email connectors can't attach | `application-email` hands you the ready message (recipient, subject, body, attachments) to send yourself |
-| The `kings` CLI ([KingsScript](https://github.com/Kings-Platform/KingsScript)) with a profile **Setup command** | Optional | Pre-setup: a hook copies the texts, answers and rules the flows read to a local folder before any skill starts; scheduled runs, logs | Each flow reads those sources directly; the hook does nothing |
+| The `kings` CLI ([KingsScript](https://github.com/Kings-Platform/KingsScript)) | Optional | Scheduled runs; a line per skill and script run in its daily log | Nothing changes: no log is written |
+| The Notion CLI (`ntn`), logged in | Optional | Pre-setup copies of texts and rules kept in Notion, and the Notion scripts of a sweep | Markdown profiles never call it; the flows read the profile's markdown files |
 | `python3` (3.9+ — the macOS Command Line Tools' `python3` is enough) and `curl` | Optional | `fetch_posting.py` (reads postings without the browser), the ATS reader and the per-source scripts of a sweep, `source-discovery`'s log, the CV match and build scripts your profile may name | The browser reads the postings; sweeps cost more; the CV is sent as it is; `source-discovery` doesn't run — [the table](Getting-started#python) |
 
 ## Setup
@@ -61,7 +62,8 @@ claude plugin marketplace add Kings-Products/KingsCareer
 claude plugin install kings-career@kings-career --scope user
 # only with a Notion pipeline (notion-manage), from the KingsAI marketplace:
 claude plugin marketplace add Kings-Platform/KingsAI && claude plugin install kings-general@kingsai --scope user
-cp -r "$(ls -d ~/.claude/plugins/cache/kings-career/kings-career/*/profile-template | tail -1)" ~/.kings-ai/career
+mkdir -p ~/.kings-ai
+cp -r "$(ls -d ~/.claude/plugins/cache/*/kings-career/*/profile-template | sort -V | tail -1)" ~/.kings-ai/career
 # fill the profile; a skill that hits an empty setting asks, it never guesses
 ```
 
@@ -69,7 +71,7 @@ cp -r "$(ls -d ~/.claude/plugins/cache/kings-career/kings-career/*/profile-templ
 
 ## Pre-setup and reports
 
-**Pre-setup.** A `PreToolUse` hook on the `Skill` tool runs `kings pre-setup --hook` before any skill of this plugin starts. The command is the profile's: it runs the registered setup steps (today, copying the texts, answers and rules to a local folder so a flow reads one file instead of looking each item up) and refreshes them when they are older than a TTL. A new preparation is a new step in that command, never a line an agent must remember. Without `kings` the hook does nothing.
+**Pre-setup.** A `PreToolUse` hook on the `Skill` tool runs `hooks/pre_setup.py` before any skill of this plugin starts. When the profile's `notion.json` names a `texts` page and a `rules` page (ids; an empty value or a template placeholder counts as none), the hook copies both to `<profile>/.cache/` through the `ntn` CLI, so a flow reads one local file instead of looking each item up. The copies are refreshed when they are older than 30 minutes (`KINGS_CAREER_PRESETUP_TTL_MIN` changes it). A failed refresh is not retried for a few minutes. Without those pages the hook does nothing and prints nothing: the flows read the profile's markdown files.
 
 **Reports.** A sweep opens its report **before reading any source** and updates it after each step, so a run can be followed from its first minute. It lives in one place: the profile's own report tool when it has one (a Notion page), otherwise a markdown file (`<Sweep reports folder>/<date>.md`, or `report.md` in the run folder). Never both.
 
@@ -132,7 +134,7 @@ flowchart TD
     RT -->|login, account, CAPTCHA| BLK[Blocked: tab open, what to do]
 ```
 
-The sweep and the application are separate runs on purpose: each has its own report, and a sweep that found nothing to apply to ends there. What starts the second run is the scheduler's business — by hand, `claude -p` under cron or launchd, [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings schedule` (an on-demand job, `--on-demand --no-retry`, that the sweep's after-finish hook starts with `kings schedule trigger`) or Claude Code's `/schedule`. Generic prompts for the four runs ship in the plugin's [`schedules/`](https://github.com/Kings-Products/KingsCareer/tree/main/schedules) folder ([Scheduling](Getting-started#scheduling)). The application run is never retried automatically: a retry could send twice.
+The sweep and the application are separate runs on purpose: each has its own report, and a sweep that found nothing to apply to ends there. What starts the second run is the scheduler's business — by hand, `claude -p` under cron or launchd, [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings schedule` (an on-demand job, `--on-demand --no-retry`, that the sweep's after-finish hook starts with `kings schedule trigger`) or Claude Code's `/schedule`. Generic prompts for the six runs ship in the plugin's [`schedules/`](https://github.com/Kings-Products/KingsCareer/tree/main/schedules) folder ([Scheduling](Getting-started#scheduling)). The application run is never retried automatically: a retry could send twice.
 
 The user sees **one line per link**, plus what only they can do.
 
@@ -217,7 +219,7 @@ The profile's `rules.md` → Autonomy overrides the defaults per candidate, exce
 
 ## The profile
 
-The named path `CAREER_PROFILE` points to the profile's index; the default is `~/.kings-ai/career/README.md` (used when nothing maps the name and the file exists), and any other location works through the one-line mapping in your `CLAUDE.md` or an override in `~/.kings-ai/paths.md`. The shape is the contract:
+The named path `CAREER_PROFILE` points to the profile's index; the default is `~/.kings-ai/career/README.md` (used when nothing maps the name and the file exists), and any other location works through the `CAREER_PROFILE` environment variable or a `CAREER_PROFILE: <path>` line in your `CLAUDE.md` (the project's, then `~/.claude/CLAUDE.md`). The value is the profile folder or its `README.md`. The shape is the contract:
 
 ```
 <profile>/

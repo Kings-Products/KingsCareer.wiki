@@ -5,7 +5,7 @@
 
 Can an AI apply for jobs? With `kings-career`, Claude Code does the repetitive part of a job search — finding roles, reading postings, filling forms, writing the standard messages, keeping the pipeline — and stops wherever a person has to decide or act: a reply to a recruiter, an account, a CAPTCHA, a test, an interview. It's built to work for anyone: everything about you — facts, rules, texts, where you keep your pipeline — lives in your own profile folder, and the plugin only holds the procedures. The minimum is Claude Code, the Chrome extension and a folder of markdown files; Notion, Gmail and an email script are add-ons you pick. This page walks a newcomer (or an AI setting it up for one) from zero to a working day. What each component does in detail lives in the [kings-career](Home) page; this one is the path through it.
 
-Source: [`plugins/kings-career`](https://github.com/Kings-Products/KingsCareer).
+Source: [`KingsCareer`](https://github.com/Kings-Products/KingsCareer).
 
 #### Index
 
@@ -73,25 +73,22 @@ To get new versions by itself: `/plugin` → Marketplaces → kings-career → E
 
 ```bash
 mkdir -p ~/.kings-ai
-cp -r "$(ls -d ~/.claude/plugins/cache/kings-career/kings-career/*/profile-template | tail -1)" ~/.kings-ai/career
+cp -r "$(ls -d ~/.claude/plugins/cache/*/kings-career/*/profile-template | sort -V | tail -1)" ~/.kings-ai/career
 # or, from a clone: cp -r KingsCareer/profile-template ~/.kings-ai/career
 ```
 
 The profile is private: it holds your personal data. Never commit it to a public repo.
 
-**3. Tell Claude where the profile is.** The skills resolve the name `CAREER_PROFILE` through the instructions in context. Two ways:
+**3. Tell Claude where the profile is.** The skills, the hook and the scripts look for `CAREER_PROFILE` in this order, and the first match wins: the environment variable, then a line in the project's `CLAUDE.md`, then the same line in `~/.claude/CLAUDE.md`, then the default `~/.kings-ai/career`. The value is the profile folder or its `README.md`. A profile at the default path works with no setting; a profile elsewhere needs one of these:
 
-- **One line in your own `CLAUDE.md`** (the default route): keep your file and add a named-paths table to it —
+- **One line in your own `CLAUDE.md`** (the usual route):
 
   ```markdown
-  ## Named paths
-
-  | Name | Path |
-  |---|---|
-  | `CAREER_PROFILE` | `~/.kings-ai/career/README.md` |
+  CAREER_PROFILE: ~/career/README.md
   ```
 
-  The skills read the name from there. And when nothing maps the name at all, they use that default location if the file exists (saying so in one line) — so a profile at the default path works even before the line is added; a profile elsewhere needs the line.
+  A row `| CAREER_PROFILE | ~/career/README.md |` in a named-paths table works the same way.
+- **The `CAREER_PROFILE` environment variable**, for anything that runs outside a session (a cron job, a script): `export CAREER_PROFILE=~/career`.
 
 **4. Fill the profile.** A skill that finds an empty setting asks you; it never guesses. Start with the index and grow the rest as the skills ask:
 
@@ -154,13 +151,15 @@ The output is short on purpose: one line per posting, then, separately, what onl
 
 ## Scheduling
 
-The plugin is a routine. Four generic prompts ship in [`schedules/`](https://github.com/Kings-Products/KingsCareer/tree/main/schedules) — copy them into your profile, adjust the settings at the top and give them to a scheduler:
+The plugin is a routine. Six generic prompts ship in [`schedules/`](https://github.com/Kings-Products/KingsCareer/tree/main/schedules) — copy them into your profile, adjust the settings at the top and give them to a scheduler:
 
 | Prompt | Runs | When |
 |---|---|---|
 | `job-sweep.md` | `job-sweep` over every active source; queues the roles that fit | Daily, morning |
 | `job-apply.md` | `job-apply` over the application queue | Right after the sweep, never beside another browser job |
+| `job-sweep-linkedin.md` | The LinkedIn sources of the sweep only | Daily, in the evening |
 | `source-queue.md` | `source-check` over the leads waiting for the browser | Daily, when Chrome is free |
+| `source-repair.md` | `source-check` repairs the scripts that stopped reading | Daily, after the sweep |
 | `morning-brief.md` | `inbox-triage`, then a brief: today, emails that need you, processes, follow-ups, the latest sweep | Early; optionally again mid-afternoon |
 
 Four ways to run them, from the simplest:
@@ -188,7 +187,7 @@ What stays with you (password, account, CAPTCHA, document number, test) is not a
 
 **Why Python, and why so little of it.** Every job source read by a script costs no model tokens: a sweep over hundreds of boards runs in seconds, in parallel, before any agent is launched; an agent reads only what no script can. A script is also deterministic — the same filter, the same date window, the same pagination every run, enforced in code instead of re-decided by a model — and auditable: it prints a total the caller compares with the page. The plugin's scripts are standard-library only, run with `python3 -I`, and fetch through `curl` (the system trust store), so there is nothing to `pip install` and no certificate setup.
 
-**Version:** 3.9 or newer — verified: every script parses and runs on the 3.9.6 the macOS Command Line Tools ship. Install, from the smallest: `xcode-select --install` (the Command Line Tools; gives 3.9.x, enough) · the python.org installer (3.13; the scripts don't hit its missing certificate store because they fetch with `curl`) · `brew install python`. Linux: the system `python3` is usually 3.9 or newer. Not verified on this author's machine: a Mac with no Command Line Tools — there `/usr/bin/python3` is reported to be a stub that offers to install them when run; confirm on a clean Mac. The plugin targets macOS (the browser extension, `pbpaste`, `osascript`).
+**Version:** 3.9 or newer — the plugin's unit tests run on the 3.9.6 the macOS Command Line Tools ship. Install, from the smallest: `xcode-select --install` (the Command Line Tools; gives 3.9.x, enough) · the python.org installer (3.13; the scripts don't hit its missing certificate store because they fetch with `curl`) · `brew install python`. Linux: the system `python3` is usually 3.9 or newer. Not verified on this author's machine: a Mac with no Command Line Tools — there `/usr/bin/python3` is reported to be a stub that offers to install them when run; confirm on a clean Mac. The plugin targets macOS (the browser extension, `pbpaste`, `osascript`).
 
 **Per feature, without `python3`:**
 
@@ -306,6 +305,6 @@ The Opportunities table is the sweep's memory: a role recorded there (applied, s
 
 - **[`fetch_posting.py`](https://github.com/Kings-Products/KingsCareer/blob/main/skills/opportunity-log/scripts/fetch_posting.py)** reads only the sources its docstring lists (that list is the one kept up to date); anything else goes through the browser, and `--supports <url>` says which case a posting is — by really fetching it (no tokens, but network needed; a posting that is gone also exits 2).
 - **The LinkedIn Easy Apply playbook** matches the Easy Apply button in both Portuguese and English, but the step buttons it names (`Avançar` / `Revisar` / `Avaliar` / `Enviar candidatura`) are listed in Portuguese only — with LinkedIn in English, read them as Next / Review / Submit application.
-- **Card mode** of `source-sweeper` and `opportunity-analyst` is used by a sweep that writes pages through an external script, not shipped here.
+- **Card mode** of `source-sweeper` and `opportunity-analyst` is used by a sweep that writes pages through the Notion scripts in [`skills/job-sweep/scripts/notion/`](https://github.com/Kings-Products/KingsCareer/tree/main/skills/job-sweep/scripts/notion).
 - **A tailored CV** needs your own CV match and build commands (the index names them); the plugin ships none.
-- **Releases:** the plugin is unversioned for now; each commit is an update.
+- **Releases:** the plugin is versioned: each merge to `main` that changes it gets a release (see `RELEASES.md` in the repository).
