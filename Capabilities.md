@@ -67,14 +67,14 @@ It **suggests** changes to your LinkedIn profile; it doesn't edit the profile it
 | You can | Ask like | Skill |
 |---|---|---|
 | Prepare for a test, AI screening, recorded answer or interview: likely topics, STAR stories, a script for timed answers | "prepare me for", "what will they ask?" | `interview-prep` |
-| Keep each selection process page current from the meeting transcript and the mail thread | "the interview is over, read the transcript" | `process-log` |
+| Keep each selection process current — a Notion page, or a file in your `processes/` folder with a markdown pipeline — from the meeting transcript or notes and the mail thread | "the interview is over, read the transcript" | `process-log` |
 
 ## Keep a record
 
 | You can | Ask like | Skill |
 |---|---|---|
-| Save postings and applications to Notion (a shareable opportunity page, a private application page) | "save this job to Notion" | `opportunity-log` |
-| Or keep the whole pipeline in markdown files | — (your profile's choice) | `pipeline-keeper` agent |
+| Save postings and applications to Notion (a shareable opportunity page, a private application page); with a markdown pipeline the same request records the rows instead | "save this job to Notion" | `opportunity-log` |
+| Or keep the whole pipeline in markdown files: opportunities, applications, outreach, queue and one file per selection process | — (your profile's choice) | `pipeline-keeper` agent |
 | Run any of the above on a schedule (daily sweep, inbox, applications) | — | [Scheduling](Getting-started#scheduling) |
 
 ## What it needs
@@ -85,7 +85,7 @@ It **suggests** changes to your LinkedIn profile; it doesn't edit the profile it
 | Chrome + the Claude in Chrome extension | Forms, LinkedIn, browser-only sources, platform profiles | Only what scripts and email can do |
 | `python3` 3.9+ and `curl` | Reading postings and sources by script (fast, no model), the CV match, `source-discovery` | The browser reads instead; sweeps cost more and take longer — [details](Getting-started#python) |
 | Playwright (optional) | Sources whose list only a rendered page shows, read by script | A browser agent reads them |
-| Notion connector | The Notion pipeline | The markdown pipeline |
+| Notion connector | The Notion pipeline (from the plugin's template, or your own databases with their names set in `notion.json`) | The markdown pipeline, which covers the sweep, applications and processes |
 | Gmail connector (read) + your profile's send command | Inbox triage; applications by email with the CV attached | You read and send yourself |
 
 No part of the plugin uses Node.
