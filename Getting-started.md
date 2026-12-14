@@ -179,10 +179,23 @@ Claude Code asks before an agent is launched, a command is run or Claude in Chro
 | What | Rule | Note |
 |---|---|---|
 | A plugin agent | `Agent(<agent name>)` — e.g. `Agent(source-sweeper)` | The documented form; a plugin agent is also named `kings-career:<name>` in a session — check `/permissions` and `claude doctor` (it flags a rule that matches no tool) before an unattended run |
-| The plugin's scripts | `Bash(python3 -I *)`, `Bash(curl *)` | Prefix rules, space before `*`; your own commands (send-email, sources) get their own |
+| The plugin's scripts | `Bash(python3 -I <plugin>/skills/job-sweep/scripts/sources_run.py run *)` and the others listed in [`schedules/README.md`](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/README.md#permissions) | One rule per script. Never `Bash(python3 -I *)` or `Bash(curl *)`: they allow any code and any destination. `approve` stays out: only you approve a script |
 | A job site in Chrome | `ClaudeInChromeDomain(<exact host>)` | One per host, as the approval dialog records it; "permission denied … on this domain" comes from this list, not from the site. `rules.md` → Autonomy says whether the AI may add a missing host itself or must ask |
 
 What stays with you (password, account, CAPTCHA, document number, test) is not a permission to grant: the runs stop and report those. An automated approval step may still block an action it classifies as a real-world transaction — an email whose text nobody saw in the chat, a submit relayed to a subagent — which is why the skills make those clicks in the main session and show every outgoing text first.
+
+## Approving source scripts
+
+A source that isn't a known job board is read by a script an agent wrote from its page. The sweep runs it only after you approved its exact content; until then an agent reads the source, which costs more.
+
+```bash
+R=<plugin>/skills/job-sweep/scripts/sources_run.py
+python3 -I $R pending --scripts <scripts folder>        # what waits for you
+python3 -I $R show --scripts <scripts folder> <id>      # the code, and what changed
+python3 -I $R approve --scripts <scripts folder> <id>   # or --all, once, for scripts you already had
+```
+
+Approval is not a sandbox: an approved script runs with your access.
 
 ## Python
 
