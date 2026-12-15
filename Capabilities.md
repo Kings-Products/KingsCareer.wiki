@@ -75,6 +75,7 @@ It **suggests** changes to your LinkedIn profile; it doesn't edit the profile it
 |---|---|---|
 | Save postings and applications to Notion (a shareable opportunity page, a private application page); with a markdown pipeline the same request records the rows instead | "save this job to Notion" | `opportunity-log` |
 | Or keep the whole pipeline in markdown files: opportunities, applications, outreach, queue and one file per selection process | — (your profile's choice) | `pipeline-keeper` agent |
+| Check that the roles you recorded as open still are, closing only with evidence | a weekly schedule | `opportunity-log` · [Home](Home#sweep-order-status-check-cv-match-and-the-linkedin-pause) |
 | Run any of the above on a schedule (daily sweep, inbox, applications) | — | [Scheduling](Getting-started#scheduling) |
 
 ## What it needs

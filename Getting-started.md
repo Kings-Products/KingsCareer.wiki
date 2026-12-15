@@ -12,6 +12,7 @@ Source: [`KingsCareer`](https://github.com/Kings-Products/KingsCareer).
 - [What you need](#what-you-need)
 - [For an AI: the setup checklist](#for-an-ai-the-setup-checklist)
 - [Setup, step by step](#setup-step-by-step)
+- [Upgrading from 1.3.0](#upgrading-from-130)
 - [A typical day](#a-typical-day)
 - [Scheduling](#scheduling)
 - [Permissions](#permissions)
@@ -52,7 +53,7 @@ Given only this page, set the plugin up **with** the user, one step at a time. B
 5. **Create the profile** from the template and point `CAREER_PROFILE` at it — the default route is **one line in the user's own `CLAUDE.md`** (step 3 below); the repo's global instructions are the alternative for whoever wants the author's working rules too. Never overwrite an existing `CLAUDE.md` without saying so.
 6. **Fill the profile with the user**, page by page. Ask; never invent a fact, a salary, an answer or a text. Every value written as `e.g. …` in the template is an example of the shape, not a value. Leave empty what they don't know yet: the skills ask when they hit it.
 7. **Set autonomy explicitly** in `rules.md`: whether applications may be submitted without per-item approval, whether standard invitations go automatically, the weekly invitation budget. When unsure, the safer default (show first).
-8. **Dry run:** one posting link through `job-intake`, and stop before anything is sent. Then one `job-sweep` over a couple of catalog sources.
+8. **Dry run:** one posting link through `job-intake`, and stop before anything is sent. Then one `job-sweep` over the LinkedIn sources, or a source of your own added with `source-check`.
 9. **Permissions and schedule**, only when the user wants unattended runs: the allow rules in [Permissions](#permissions), then the prompts in [Scheduling](#scheduling).
 
 ## Setup, step by step
@@ -99,7 +100,7 @@ The profile is private: it holds your personal data. Never commit it to a public
 | `rules.md` | Presentation, never-say, targeting (what to apply to, what to skip), outreach (LinkedIn plan, invitation rules), applications (Easy Apply, tailored CV, cover letter, companies to approve first, new free-text answers, optional video or audio), red flags, autonomy overrides | Targeting and red flags |
 | `answers.md` | The form answer bank: salary per context, work authorization, relocation, notice, degree, EEO | Before the first form |
 | `templates/` | Your approved texts — `invite`, `dm`, `email`, `cover-letter`, `relocation` — per language; its README says where each one lives (a file here, or a doc elsewhere) | Before the first outreach or email |
-| `sources.md` | Search terms, the target rule (which titles count), freshness, frequency, the [catalog](https://github.com/Kings-Products/KingsCareer/blob/main/skills/job-sweep/sources-catalog.md) sources you use, your own boards (with the access `source-check` tested), companies to watch | Before the first sweep |
+| `sources.md` | Search terms, the target rule (which titles count), freshness, frequency, the LinkedIn sources ([method and script](https://github.com/Kings-Products/KingsCareer/blob/main/skills/job-sweep/sources-catalog.md)), your own sources (with the access `source-check` tested), companies to watch | Before the first sweep |
 | `sites.md` | Site notes: what a specific site or platform taught the form fillers — written by the skills | Empty is fine |
 | `pipeline.md` | Opportunities (the roles found — the sweep's memory), outreach and queue — and applications too, with a markdown pipeline | Empty is fine |
 | `notion.md` | Only with `Pipeline format: notion`: the "Create the databases" checklist (property → type → options), database ids, the **Names** table (your property and section names — the agents read every name from it), property rules, page model, processes | When you choose Notion |
@@ -107,6 +108,10 @@ The profile is private: it holds your personal data. Never commit it to a public
 **5. Pick the pipeline format** in the index: a markdown table (the default — nothing to install) or `notion` ([both examples below](#example-a-notion-pipeline)).
 
 **6. Try one posting.** Paste a posting link into Claude Code and say "look at this role". `job-intake` screens it, checks it against your rules and tells you the route in one line, before anything is sent.
+
+## Upgrading from 1.3.0
+
+The catalog no longer names job sites besides LinkedIn. A profile made with 1.3.0 may still list catalog sources (Himalayas, regional boards…) under "Catalog sources in use". The next sweep does not drop them and does not sweep them by guess: it hands each of those rows to `source-check`, which finds a method of its own for the site (a row under "Your own sources"), and the report lists the rows it handed over.
 
 ## A typical day
 
@@ -171,6 +176,8 @@ Four ways to run them, from the simplest:
 
 The sweep and the application run are separate on purpose, and the application run is never retried by the scheduler — a retry could send twice. The folder's [README](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/README.md) has the details.
 
+**A weekly status check.** A fifth prompt, [`opportunity-status.md`](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/opportunity-status.md), runs once a week on a day with no sweep: it re-reads every role still marked open, closes the ones with evidence that they closed, leaves the rest unconfirmed and never reopens a closed record. The script that writes (`status_check.py apply`) is not in the permission list of the schedules README on purpose: allow it only if you accept an unattended run closing records on the evidence printed.
+
 ## Permissions
 
 Claude Code asks before an agent is launched, a command is run or Claude in Chrome opens a new site. In a session you answer the prompt; an unattended run can't, so settle the rules first in `permissions.allow` (`~/.claude/settings.json`, or `/permissions` in a session):
@@ -178,7 +185,7 @@ Claude Code asks before an agent is launched, a command is run or Claude in Chro
 | What | Rule | Note |
 |---|---|---|
 | A plugin agent | `Agent(<agent name>)` — e.g. `Agent(source-sweeper)` | The documented form; a plugin agent is also named `kings-career:<name>` in a session — check `/permissions` and `claude doctor` (it flags a rule that matches no tool) before an unattended run |
-| The plugin's scripts | `Bash(python3 -I <plugin>/skills/job-sweep/scripts/sources_run.py run *)` and the others listed in [`schedules/README.md`](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/README.md#permissions) | One rule per script. Never `Bash(python3 -I *)` or `Bash(curl *)`: they allow any code and any destination. `approve` stays out: only you approve a script |
+| The plugin's scripts | `Bash(python3 -I <plugin>/skills/job-sweep/scripts/sources_run.py run *)` and the others listed in [`schedules/README.md`](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/README.md#permissions) | One rule per script. Never `Bash(python3 -I *)` or `Bash(curl *)`: they allow any code and any destination. `approve` stays out: only you approve a script. The LinkedIn pause has two rules, `linkedin_pause.py status` and `linkedin_pause.py write *`, never `linkedin_pause.py *` |
 | A job site in Chrome | `ClaudeInChromeDomain(<exact host>)` | One per host, as the approval dialog records it; "permission denied … on this domain" comes from this list, not from the site. `rules.md` → Autonomy says whether the AI may add a missing host itself or must ask |
 
 What stays with you (password, account, CAPTCHA, document number, test) is not a permission to grant: the runs stop and report those. An automated approval step may still block an action it classifies as a real-world transaction — an email whose text nobody saw in the chat, a submit relayed to a subagent — which is why the skills make those clicks in the main session and show every outgoing text first.
@@ -194,7 +201,7 @@ python3 -I $R show --scripts <scripts folder> <id>      # the code, and what cha
 python3 -I $R approve --scripts <scripts folder> <id>   # or --all, once, for scripts you already had
 ```
 
-Approval is not a sandbox: an approved script runs with your access.
+Approval is not a sandbox: an approved script runs with your access. Setting `rules.md` → Discovery → *Approve new and changed source scripts* to `automatic` approves **every** script in the scripts folder after each pull, including the ones pulled from a Notion database someone else can edit: use it only when you are the only one who edits it. `ask` is the default.
 
 ## Python
 
@@ -211,7 +218,7 @@ Approval is not a sandbox: an approved script runs with your access.
 | `job-sweep/scripts/sources_run.py` and the per-source scripts | `job-sweep` step 2b, `source-check` §4b | No scripted sources: every source is read by an agent, every run | The agents — leave **Scripted sources** at `none` |
 | `job-sweep/scripts/mode_level.py` | optional, after the runner | The agents read mode and level from the text | — |
 | `source-discovery/scripts/discovery_log.py` | `source-discovery` — "never by hand" | **The skill doesn't run** | None |
-| CV match and build (your own scripts) | `ats-apply` → tailored CV | No tailored CV | The CV as it is — built in |
+| CV match (the plugin's `cv_match.py` with your `cv-vocabulary.json`) and build (your own script) | `ats-apply` → tailored CV | No tailored CV | The CV as it is — built in |
 | `kings-general`'s `check_markup.py` | the read-back after a Notion write | No checker (it also needs the `ntn` CLI) | `notion-fetch` and look for escaped syntax — built in |
 
 In short: without Python, screening, applying (with the CV as it is), email, outreach, inbox, replies, prep, blind review and Notion still work; sweeps cost more and paginate less reliably; `source-discovery` doesn't run.
@@ -280,8 +287,8 @@ The default, and enough to run the whole flow from sweep to application. One fil
 
 | Found | Company | Role | Link | Source | Location / mode | Status | Note |
 |---|---|---|---|---|---|---|---|
-| 2026-10-28 | Northwind Health | iOS Engineer | https://jobs.example.com/northwind/88 | Himalayas | Remote, LATAM | applied | |
-| 2026-10-28 | Contoso | Mobile Engineer (React Native) | https://jobs.example.com/contoso/12 | remotar | Remote | skipped: other stack | |
+| 2026-10-28 | Northwind Health | iOS Engineer | https://jobs.example.com/northwind/88 | LinkedIn | Remote, LATAM | applied | |
+| 2026-10-28 | Contoso | Mobile Engineer (React Native) | https://jobs.example.com/contoso/12 | company site | Remote | skipped: other stack | |
 | 2026-10-27 | Acme Robotics | Senior iOS Engineer | https://jobs.example.com/acme/123 | job-intake | Remote, Brazil / Mexico | applied | |
 
 ## Applications
@@ -319,5 +326,5 @@ The Opportunities table is the sweep's memory: a role recorded there (applied, s
 - **[`fetch_posting.py`](https://github.com/Kings-Products/KingsCareer/blob/main/skills/opportunity-log/scripts/fetch_posting.py)** reads only the sources its docstring lists (that list is the one kept up to date); anything else goes through the browser, and `--supports <url>` says which case a posting is — by really fetching it (no tokens, but network needed; a posting that is gone also exits 2).
 - **The LinkedIn Easy Apply playbook** matches the Easy Apply button in both Portuguese and English, but the step buttons it names (`Avançar` / `Revisar` / `Avaliar` / `Enviar candidatura`) are listed in Portuguese only — with LinkedIn in English, read them as Next / Review / Submit application.
 - **Card mode** of `source-sweeper` and `opportunity-analyst` is used by a sweep that writes pages through the Notion scripts in [`skills/job-sweep/scripts/notion/`](https://github.com/Kings-Products/KingsCareer/tree/main/skills/job-sweep/scripts/notion).
-- **A tailored CV** needs your own CV match and build commands (the index names them); the plugin ships none.
+- **A tailored CV** needs a CV match command and a build command (the index names them). The plugin ships the match (`cv_match.py`, with the vocabulary in your profile); the build, which prints your CV as a PDF, is yours.
 - **Releases:** the plugin is versioned: each merge to `main` that changes it gets a release (see `RELEASES.md` in the repository).
