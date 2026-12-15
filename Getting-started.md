@@ -176,19 +176,13 @@ Four ways to run them, from the simplest:
 
 The sweep and the application run are separate on purpose, and the application run is never retried by the scheduler — a retry could send twice. The folder's [README](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/README.md) has the details.
 
-**A weekly status check.** A fifth prompt, [`opportunity-status.md`](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/opportunity-status.md), runs once a week on a day with no sweep: it re-reads every role still marked open, closes the ones with evidence that they closed, leaves the rest unconfirmed and never reopens a closed record. The script that writes (`status_check.py apply`) is not in the permission list of the schedules README on purpose: allow it only if you accept an unattended run closing records on the evidence printed.
+**A weekly status check.** A fifth prompt, [`opportunity-status.md`](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/opportunity-status.md), runs once a week on a day with no sweep: it re-reads every role still marked open, closes the ones with evidence that they closed, leaves the rest unconfirmed and never reopens a closed record. The script that writes (`status_check.py apply`) is not in the permission list of the permissions page on purpose: allow it only if you accept an unattended run closing records on the evidence printed.
 
 ## Permissions
 
-Claude Code asks before an agent is launched, a command is run or Claude in Chrome opens a new site. In a session you answer the prompt; an unattended run can't, so settle the rules first in `permissions.allow` (`~/.claude/settings.json`, or `/permissions` in a session):
+Claude Code asks before an agent is launched, a command is run or Claude in Chrome opens a new site. In a session you answer the prompt; an unattended run can't, so settle the rules first. Every rule, the settings file to put in the profile folder, what to do when a run's action is refused and what no permission unlocks are in one page: [`docs/permissions.md`](https://github.com/Kings-Products/KingsCareer/blob/main/docs/permissions.md).
 
-| What | Rule | Note |
-|---|---|---|
-| A plugin agent | `Agent(<agent name>)` — e.g. `Agent(source-sweeper)` | The documented form; a plugin agent is also named `kings-career:<name>` in a session — check `/permissions` and `claude doctor` (it flags a rule that matches no tool) before an unattended run |
-| The plugin's scripts | `Bash(python3 -I <plugin>/skills/job-sweep/scripts/sources_run.py run *)` and the others listed in [`schedules/README.md`](https://github.com/Kings-Products/KingsCareer/blob/main/schedules/README.md#permissions) | One rule per script. Never `Bash(python3 -I *)` or `Bash(curl *)`: they allow any code and any destination. `approve` stays out: only you approve a script. The LinkedIn pause has two rules, `linkedin_pause.py status` and `linkedin_pause.py write *`, never `linkedin_pause.py *` |
-| A job site in Chrome | `ClaudeInChromeDomain(<exact host>)` | One per host, as the approval dialog records it; "permission denied … on this domain" comes from this list, not from the site. `rules.md` → Autonomy says whether the AI may add a missing host itself or must ask |
-
-What stays with you (password, account, CAPTCHA, document number, test) is not a permission to grant: the runs stop and report those. An automated approval step may still block an action it classifies as a real-world transaction — an email whose text nobody saw in the chat, a submit relayed to a subagent — which is why the skills make those clicks in the main session and show every outgoing text first.
+In short: one `Agent(<agent name>)` rule per agent, one `Bash(python3 -I <plugin>/...)` rule per script and subcommand (never `Bash(python3 -I *)` or `Bash(curl *)`), one `ClaudeInChromeDomain(<exact host>)` per job site, the Gmail read tools only. A refused action leaves the run "ok" with the action undone: look for it in the run's log.
 
 ## Approving source scripts
 
