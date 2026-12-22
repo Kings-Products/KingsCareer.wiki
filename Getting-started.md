@@ -80,7 +80,7 @@ cp -r "$(ls -d ~/.claude/plugins/cache/*/kings-career/*/profile-template | sort 
 
 The profile is private: it holds your personal data. Never commit it to a public repo.
 
-**3. Tell Claude where the profile is.** The skills, the hook and the scripts look for `CAREER_PROFILE` in this order, and the first match wins: the environment variable, then a line in the project's `CLAUDE.md`, then the same line in `~/.claude/CLAUDE.md`, then the default `~/.kings-ai/career`. The value is the profile folder or its `README.md`. A profile at the default path works with no setting; a profile elsewhere needs one of these:
+**3. Tell Claude where the profile is.** The skills, the hook and the scripts look for `CAREER_PROFILE` in this order, and the first match wins: the environment variable, then a line in the project's `CLAUDE.md` or `AGENTS.md`, then the same line in `~/.claude/CLAUDE.md`, then the default `~/.kings-ai/career`. The value is the profile folder or its `README.md`. A profile at the default path works with no setting; a profile elsewhere needs one of these:
 
 - **One line in your own `CLAUDE.md`** (the usual route):
 

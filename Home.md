@@ -253,7 +253,7 @@ The profile's `rules.md` → Autonomy overrides the defaults per candidate, exce
 
 ## The profile
 
-The named path `CAREER_PROFILE` points to the profile's index; the default is `~/.kings-ai/career/README.md` (used when nothing maps the name and the file exists), and any other location works through the `CAREER_PROFILE` environment variable or a `CAREER_PROFILE: <path>` line in your `CLAUDE.md` (the project's, then `~/.claude/CLAUDE.md`). The value is the profile folder or its `README.md`. The shape is the contract:
+The named path `CAREER_PROFILE` points to the profile's index; the default is `~/.kings-ai/career/README.md` (used when nothing maps the name and the file exists), and any other location works through the `CAREER_PROFILE` environment variable or a `CAREER_PROFILE: <path>` line in the project's `CLAUDE.md` or `AGENTS.md`, then in `~/.claude/CLAUDE.md`. The value is the profile folder or its `README.md`. The shape is the contract:
 
 ```
 <profile>/
