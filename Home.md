@@ -131,8 +131,8 @@ flowchart TB
     subgraph SOURCES["3 · New sources — source-discovery · source-check"]
         direction LR
         M["Recruiters' employers<br/>linkedin-reader"] --> N["Find each company's job board"]
-        N --> O["Cheapest way to read it<br/>source-validator: API, page, browser"]
-        O --> P["Record the source and its script"]
+        N --> W["Cheapest way to read it<br/>source-validator: API, page, browser"]
+        W --> P["Record the source and its script"]
         S["Repair the scripts<br/>that stopped reading"] --> P
         P --> T(["Read by the next sweep"])
     end
