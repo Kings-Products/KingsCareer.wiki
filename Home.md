@@ -17,6 +17,7 @@ Source: [Kings-Products/KingsCareer](https://github.com/Kings-Products/KingsCare
 - [Setup](#setup)
 - [Pre-setup and reports](#pre-setup-and-reports)
 - [Why](#why)
+- [The big picture](#the-big-picture)
 - [Flow](#flow)
 - [Components](#components)
 - [Notion pipeline](#notion-pipeline)
@@ -54,6 +55,7 @@ The core is small: the plugin, a browser and a folder of markdown files. Everyth
 | A local send-email command that attaches a file (e.g. [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send`) | Optional | Email applications sent for you, with the CV attached — email connectors can't attach | `application-email` hands you the ready message (recipient, subject, body, attachments) to send yourself |
 | The `kings` CLI ([KingsScript](https://github.com/Kings-Platform/KingsScript)) | Optional | Scheduled runs; a line per skill and script run in its daily log | Nothing changes: no log is written |
 | The Notion CLI (`ntn`), logged in | Optional | Pre-setup copies of texts and rules kept in Notion, and the Notion scripts of a sweep | Markdown profiles never call it; the flows read the profile's markdown files |
+| Playwright | Optional | Sources whose list only a rendered page shows, read by script | A browser agent reads them |
 | `python3` (3.9+ — the macOS Command Line Tools' `python3` is enough) and `curl` | Optional | `fetch_posting.py` (reads postings without the browser), the ATS reader and the per-source scripts of a sweep, `source-discovery`'s log, the CV match and build scripts your profile may name | The browser reads the postings; sweeps cost more; the CV is sent as it is; `source-discovery` doesn't run — [the table](Getting-started#python) |
 
 ## Setup
@@ -94,6 +96,50 @@ Kept in the conversation, that gets lost at the first context compaction and cos
 | **Engine** — skills, agents, playbooks | the plugin | yes |
 | **Profile** — facts, rules, answers, templates | `CAREER_PROFILE` | no |
 | **State** — the pipeline | the profile | no |
+
+## The big picture
+
+The sweep feeds the applications; source discovery adds new sources for the next sweep, and, when your rules
+turn it on, the recruiters found after each application feed it too:
+
+```mermaid
+flowchart TB
+    subgraph SWEEP["1 · Job sweep — job-sweep"]
+        direction LR
+        A["Scripted sources<br/>sources_run.py, no model"] --> C["Cards"]
+        B["Other sources<br/>source-sweeper agents"] --> C
+        C --> O["Origin of each posting<br/>origin.py, no model"]
+        O --> D["Duplicates<br/>pipeline check by origin and text"]
+        D --> E["Read at the origin and record<br/>posting-briefer · pipeline"]
+        E --> F{"Fits the rules?"}
+        F -- "yes" --> Q["Application queue"]
+        F -- "for you to decide" --> U(["You"])
+        U -- "apply" --> Q
+    end
+
+    subgraph APPLY["2 · Applications — job-apply"]
+        direction LR
+        G["Still open and not applied?"] --> R{"Route"}
+        R -- "form / Easy Apply" --> H["Tailored CV<br/>cv-tailor · cv-match-reviewer"]
+        H --> I["Fill the form<br/>form-filler · ats-apply"]
+        R -- "email" --> J["application-email"]
+        I --> K["Record the application"]
+        J --> K
+        K --> L["Invite the role's recruiter<br/>linkedin-outreach"]
+    end
+
+    subgraph SOURCES["3 · New sources — source-discovery · source-check"]
+        direction LR
+        M["Recruiters' employers<br/>linkedin-reader"] --> N["Find each company's job board"]
+        N --> W["Cheapest way to read it<br/>source-validator: API, page, browser"]
+        W --> P["Record the source and its script"]
+        S["Repair the scripts<br/>that stopped reading"] --> P
+        P --> T(["Read by the next sweep"])
+    end
+
+    SWEEP -- "queued roles" --> APPLY
+    L -. "optional: the company's recruiters" .-> M
+```
 
 ## Flow
 
@@ -163,10 +209,12 @@ The user sees **one line per link**, plus what only they can do.
 | `profile-coach` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Opus. Runs only after the blind reviews, and knows the candidate: sorts each finding against the facts (real problem, true but not shown, misread, lacks it, can't tell), scores each artifact 0–10 now → after, and writes each fix with the current text, a ready-to-paste rewrite and the fact behind it. Asks only questions that unlock a fix | A gap nothing supports is never a fix; nothing it knows goes back to a reviewer |
 | `source-sweeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. One group of sources: reads each list the cheapest way that works, confirms every role is open, applies the targeting, returns cards | Never — reports a source it couldn't read |
 | `sweep-verifier` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Reads the sweep's cards that may duplicate a role the pipeline already has and decides each from the posting's text, not its title: duplicate, merge (a country copy of a role recorded today) or new (with the earlier page as `previous` when the role was recorded on an earlier day); names the employer on every card it keeps | A card it cannot decide (a candidate page it cannot read) — reported |
+| `posting-briefer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Follows a new sweep card to the page where one really applies, checks that origin against the pipeline and writes the card's briefing from it | Never fills a form, logs in or applies |
 | `source-validator` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. One source: climbs ATS API → feed or data in the page → plain HTML → the page's own calls (own tab), tests the method with curl and counts it against the page | Never — gets around no login, challenge or paywall |
 | `linkedin-reader` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Read-only LinkedIn pages for `source-discovery`: recruiter connections, every employer of a recruiter, a company's About page | Never clicks Connect, Follow or Message; stops at the first LinkedIn warning |
 | `form-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | One ATS form from a playbook and resolved answers; fills, verifies and stops before the submit button (`SUBMIT: no`, the default) | Account, login, CAPTCHA, document numbers, unanswered questions |
 | `profile-filler` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. One platform's profile editor: maps every section and field (map mode) or fills it section by section from the resolved values, saving and reading each one back | Never deletes, logs in or submits the profile for review |
+| `answer-writer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Opus. Writes a form's new open answers in your voice, only with facts you have | No fact supports an answer — it says so |
 | `cv-tailor` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Sonnet. Tailors the CV to one posting from the base CV's keyword report: rewrites only the blocks the profile allows, with facts already in the master CV or the facts file; builds the PDF and checks it again | Never sends anything |
 | `cv-match-reviewer` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | Haiku. Final check of a tailored CV: each missing or near term → add (where, which fact), ignore (context only) or honest gap | Read-only on the CV |
 | `pipeline-keeper` | ![Agent](https://img.shields.io/badge/agent-blueviolet) | The only writer of the markdown pipeline: outreach, queue, and opportunities and applications when the profile keeps them in markdown; duplicate check (by link, by company + role) before adding | Never — an opportunity, application or status event of a Notion pipeline is handed to `opportunity-log` |

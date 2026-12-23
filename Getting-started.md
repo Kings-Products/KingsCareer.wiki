@@ -19,6 +19,7 @@ Source: [`KingsCareer`](https://github.com/Kings-Products/KingsCareer).
 - [Python](#python)
 - [Running it cheaply](#running-it-cheaply)
 - [What stays with you](#what-stays-with-you)
+- [Risks](#risks)
 - [Example: a Notion pipeline](#example-a-notion-pipeline)
 - [Example: a markdown pipeline](#example-a-markdown-pipeline)
 - [Troubleshooting](#troubleshooting)
@@ -78,6 +79,8 @@ cp -r "$(ls -d ~/.claude/plugins/cache/*/kings-career/*/profile-template | sort 
 # or, from a clone: cp -r KingsCareer/profile-template ~/.kings-ai/career
 ```
 
+The `*` after `cache/` is the marketplace name, so the command works whichever marketplace the plugin came from.
+
 The profile is private: it holds your personal data. Never commit it to a public repo.
 
 **3. Tell Claude where the profile is.** The skills, the hook and the scripts look for `CAREER_PROFILE` in this order, and the first match wins: the environment variable, then a line in the project's `CLAUDE.md` or `AGENTS.md`, then the same line in `~/.claude/CLAUDE.md`, then the default `~/.kings-ai/career`. The value is the profile folder or its `README.md`. A profile at the default path works with no setting; a profile elsewhere needs one of these:
@@ -91,7 +94,7 @@ The profile is private: it holds your personal data. Never commit it to a public
   A row `| CAREER_PROFILE | ~/career/README.md |` in a named-paths table works the same way.
 - **The `CAREER_PROFILE` environment variable**, for anything that runs outside a session (a cron job, a script): `export CAREER_PROFILE=~/career`.
 
-**4. Fill the profile.** A skill that finds an empty setting asks you; it never guesses. Start with the index and grow the rest as the skills ask:
+**4. Fill the profile.** A skill that finds an empty setting asks you once and writes the answer back; it never guesses. Start with the index and grow the rest as the skills ask:
 
 | Page | What goes in | Start with |
 |---|---|---|
@@ -228,10 +231,10 @@ Every posting read through a browser costs an agent, a tab and minutes; through 
 
 | Model | Agents | Why |
 |---|---|---|
-| Haiku | `opportunity-writer`, `history-keeper`, `pipeline-keeper`, `cv-match-reviewer` | Mechanical: write what they're given |
-| Sonnet | `job-screener`, `source-sweeper`, `source-validator`, `linkedin-reader`, `cv-tailor`, `opportunity-analyst`, `process-analyst`, `profile-filler` | Read and decide |
+| Haiku | `opportunity-writer`, `history-keeper`, `pipeline-keeper`, `cv-match-reviewer`, `posting-briefer` | Mechanical: write what they're given |
+| Sonnet | `job-screener`, `source-sweeper`, `sweep-verifier`, `source-validator`, `linkedin-reader`, `cv-tailor`, `opportunity-analyst`, `process-analyst`, `profile-filler` | Read and decide |
 | Opus | `blind-reviewer` | Judgment with no context |
-| Opus | `profile-coach` | Rewrites that must stay true to the facts |
+| Opus | `profile-coach`, `answer-writer` | Rewrites and answers that must stay true to the facts |
 | The session's | `form-filler` | Inherits |
 
 - **Skills hold the order, the profile holds the rules.** A rule changes in one place, your profile; no skill keeps a copy.
@@ -244,6 +247,28 @@ Every posting read through a browser costs an agent, a tab and minutes; through 
 - **Never claimed:** a skill or a number your facts don't support. A missing must-have is named honestly or left out.
 
 The full table, with the defaults and what your profile can change: [AI autonomy](Home#ai-autonomy).
+
+## Risks
+
+The plugin works through your logged-in browser and runs code on your machine. Know what that means:
+
+- **LinkedIn can restrict your account.** Automating invitations, messages or page reads goes against
+  LinkedIn's terms of use; it limits or restricts accounts that do it, and this plugin uses the web app
+  and an internal API with your session. Weekly caps and the pause file (the first LinkedIn warning stops every LinkedIn step for the day) reduce the chance, they don't remove it.
+- **Reading a profile counts as a visit.** The person sees it. `linkedin-outreach` avoids opening profiles;
+  `source-discovery` reads recruiters' profiles in batches, so it is off until your rules turn it on.
+- **Other sites have terms of use too.** Scraping, auto-filling forms or creating sign-ups can break
+  them. A site may block your IP or your account; you answer for what runs in your name.
+- **Source scripts run with your access.** A script written from a web page is code. The runner executes
+  it only after you approved its exact content (`sources_run.py pending`, `show`, `approve`), and a
+  changed script waits for you again. That protects against code nobody read; it is not a sandbox: an
+  approved script can read your files and use your network and your sessions. With a Notion sources
+  database, anyone who can edit it can write a script, so approve only what you read. Scheduled runs
+  never approve, unless your rules set it to `automatic`, which approves every script in the scripts folder,
+  including the ones pulled from a Notion database someone else can edit: use it only when you are the only one
+  who edits it. The permission rules of scheduled runs are in [`docs/permissions.md`](https://github.com/Kings-Products/KingsCareer/blob/main/docs/permissions.md).
+- **Pre-filled forms and sent messages are real.** Read the rules that make the plugin ask first, and
+  keep them.
 
 ## Example: a Notion pipeline
 
