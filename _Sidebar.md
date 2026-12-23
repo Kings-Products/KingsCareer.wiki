@@ -6,4 +6,4 @@
 
 ---
 
-[Repository](https://github.com/Kings-Products/KingsCareer) · [KingsAI](https://github.com/Kings-Platform/KingsAI/wiki)
+[Repository](https://github.com/Kings-Products/KingsCareer) · [KingsAI](https://kings-platform.github.io/KingsAI/)
