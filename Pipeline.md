@@ -61,8 +61,8 @@ Set `Pipeline format: notion` in the profile index.
 To create your own, follow the "Create the databases" checklist of
 [`notion.md`](https://github.com/Kings-Products/KingsCareer/blob/main/profile-template/notion.md): every property,
 type and option. The agents never change a schema, and read every name from your **Names** table, in any language.
-`notion_check.py` compares the Opportunities and Sources databases with your configuration; the others are not
-checked.
+`notion_check.py` compares the Opportunities, Sources and Applications databases with your configuration, each when
+its id is set; the others are not checked.
 
 | Database | Shared | Holds |
 |---|---|---|

@@ -7,7 +7,7 @@ Common stops, how to go on, and what is not finished.
 | "Permission denied ... on this domain" from a Chrome tool | It is Claude Code's own list, not the site. Allow the host, `ClaudeInChromeDomain(<host>)`, and run again |
 | "Browser extension is not connected", for instance after the Mac slept | Ask Claude to invoke the `claude-in-chrome` skill and call the tabs tool again before restarting anything |
 | An email or a submit was blocked by the automatic approval step | A classifier treating it as a real transaction, not the plugin. Usually the text was never shown in the chat: read it there and approve |
-| A sweep stopped on the usage limit | "resume the sweep" |
+| A sweep stopped on the usage limit | "resume the sweep", when the index names a resume command. Without one, run a new sweep |
 | A source's state looks old | With a sources pull in the profile the skills refresh first; by hand, run the pull |
 | A scheduled run says "ok" but something was not done | Look for the refused action in its log and allow it: [permissions](https://github.com/Kings-Products/KingsCareer/blob/main/docs/permissions.md) |
 
@@ -15,10 +15,10 @@ Common stops, how to go on, and what is not finished.
 
 | Where the lesson goes | When |
 |---|---|
-| The platform playbook in the plugin | A mechanic every company on that system shares |
-| Your site notes (`sites.md`) | Anything specific to one site or company |
+| Your site notes (`sites.md`), under the site or the platform | Always. The skills write it after each form |
+| Text for an issue or a pull request to the plugin | Also offered when every company on that system shares the mechanic. It is never opened without your yes |
 
-The skills file it themselves after each form. A new site never needs a plugin change: it falls back to the generic
+Nothing is written in the plugin's folder, which every update replaces. A new site never needs a plugin change: it falls back to the generic
 playbook and your notes.
 
 ## Known limits

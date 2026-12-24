@@ -44,7 +44,7 @@ A posting read through a browser costs an agent, a tab and minutes; through an A
 
 | Choice | Effect |
 |---|---|
-| APIs and scripts first, the browser last | A sweep over hundreds of boards runs in seconds, with no model, the same way every run |
+| APIs and scripts first, the browser last | A sweep over hundreds of boards runs with no model, in seconds to minutes, the same way every run |
 | Read-only browser agents run in parallel | Each in its own tab. The session keeps an anchor tab open: Chrome removes an empty tab group, and the agents' tabs with it |
 | Agents that click or type run one at a time | They work on the window's active tab |
 | A model per job | Mechanical work on Haiku, reading and deciding on Sonnet, judgment and rewriting on Opus |

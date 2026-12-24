@@ -85,7 +85,14 @@ Without those pages the skills read the profile's markdown files.
 
 ## Tailored CV
 
-With a CV match command in the index, the CV is compared with the posting before a form, with no model: each term
-of your `cv-vocabulary.json` is reported as found, in the master CV, near or missing. The CV is then rewritten only
-in the blocks you allow, with facts you already have. The plugin ships the match; the command that prints your CV
-as a PDF is yours.
+Off until these three are set:
+
+| Setting | Where |
+|---|---|
+| Applications send a CV tailored to the posting | `rules.md`, Applications |
+| CV match command | The index. The plugin ships it |
+| Tailored CV build, the command that prints your CV as a PDF | The index. It is yours |
+
+Before a form, the CV is compared with the posting, with no model: each term of your `cv-vocabulary.json` is
+reported as found, in the master CV, near or missing. The CV is then rewritten only in the blocks you allow, with
+facts you already have.

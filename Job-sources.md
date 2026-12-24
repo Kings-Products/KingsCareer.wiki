@@ -27,7 +27,7 @@ files. The exact order is in
 |---|---|
 | Report | Opened before any source is read and updated after each step: in your report tool, or in a markdown file, never both |
 | A script that fails | Retried once. When the retry works, the first error is kept and the report lists it |
-| Usage limit | "resume the sweep" continues the same run when the index names a resume command; otherwise it starts again |
+| Usage limit | "resume the sweep" continues the same run when the index names a resume command; otherwise run a new sweep yourself |
 
 ## Source scripts
 
@@ -58,12 +58,12 @@ the roles recorded as open.
 | A loose fragment on a page that still shows the role, a login wall, a challenge, a refusal | Unconfirmed |
 | A record that is only a LinkedIn post, 21 days old | Expired |
 
-A closed record is never reopened. With a markdown pipeline the script writes nothing: the changes go through
-`pipeline-keeper`.
+This run never reopens a closed record; a sweep does, when the same posting is open again. With a markdown
+pipeline the script writes nothing: the changes go through `pipeline-keeper`.
 
 ## The LinkedIn pause
 
 At the first LinkedIn warning, whoever sees it writes the pause file with the date, and every skill and scheduled
-run leaves LinkedIn alone for the rest of the day. A 429 twice in a row, a 401, 403, 999 or a login wall pauses; a
+run leaves LinkedIn alone for the rest of the day. A 429 (the sweep script retries once), a 401, 403, 999 or a login wall pauses; a
 connection failure or a 5xx does not. The next day it ends by itself. The file is `linkedin-paused.txt` in the
 profile, or the one the index names.
