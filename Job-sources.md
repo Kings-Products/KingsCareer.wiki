@@ -22,7 +22,8 @@ first that brings the whole list:
 | 3 | The plain HTML of the page | A script |
 | 4 | The page's own calls: it opens the page, finds the request that brings the jobs and repeats it without a browser | A script |
 | 5 | The page rendered in a headless browser, when Playwright is installed | A script, slower |
-| 6 | Nothing above worked | An agent in your browser, or the source is turned off with the reason |
+| 6 | [`reverse-api-engineer`](https://github.com/kalil0321/reverse-api-engineer), when it is installed: it records the site's traffic and points to the hidden call | A script |
+| 7 | Nothing above worked | An agent in your browser, or the source is turned off with the reason |
 
 A CAPTCHA is never solved, and a login, paywall or bot challenge is never worked around. The details of each step are
 in the [`source-validator`](https://kings-products.github.io/KingsCareer/agents/source-validator) agent.

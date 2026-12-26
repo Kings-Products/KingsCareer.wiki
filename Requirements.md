@@ -19,6 +19,7 @@ The core is small: the plugin, a browser and a folder of markdown files. Everyth
 | A local command that sends email with an attachment, such as [KingsScript](https://github.com/Kings-Platform/KingsScript)'s `kings mail send` | Applications by email with your CV attached; email connectors cannot attach | You get the ready message to send yourself |
 | `python3` 3.9+ and `curl` | The plugin's scripts | See [Python](#python) |
 | Playwright | Reading by script the sources that only a rendered page shows | A browser agent reads them |
+| [`reverse-api-engineer`](https://github.com/kalil0321/reverse-api-engineer), a release after 0.19.0 | Finding the hidden API of a source nothing else could read. Each use is a model session with its own cost; the profile can set a limit | A browser agent reads them |
 | Notion CLI (`ntn`), logged in | The Notion scripts of a sweep and the copies of texts and rules kept in Notion | Markdown profiles never use it |
 | A scheduler | [Scheduled runs](Schedules) | Every run works by hand |
 | KingsScript's `kings` command | Scheduled runs and a line per skill and script run in its daily log | No log is written |
