@@ -10,6 +10,7 @@
 
 - [Workflows](Workflows)
 - [Job sources and sweeps](Job-sources)
+- [How a source is read](How-a-source-is-read)
 - [Scheduled runs](Schedules)
 - [Review your CV and LinkedIn](Blind-review)
 

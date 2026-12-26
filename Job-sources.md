@@ -12,21 +12,8 @@ The plugin ships one source, LinkedIn. Every other one is yours.
 | Find new ones through the companies your LinkedIn recruiters worked at | "find new sources" |
 | Fix what stopped reading | "repair the scripts" |
 
-A new source gets the cheapest way of reading that works. `source-check` tries them in this order and stops at the
-first that brings the whole list:
-
-| Order | It tries | The source is then read by |
-|---|---|---|
-| 1 | The public API of a known job board (Greenhouse, Lever, Workday, Gupy…) | A script |
-| 2 | A feed, or data embedded in the page | A script |
-| 3 | The plain HTML of the page | A script |
-| 4 | The page's own calls: it opens the page, finds the request that brings the jobs and repeats it without a browser | A script |
-| 5 | The page rendered in a headless browser, when Playwright is installed | A script, slower |
-| 6 | [`reverse-api-engineer`](https://github.com/kalil0321/reverse-api-engineer), when it is installed: it records the site's traffic and points to the hidden call | A script |
-| 7 | Nothing above worked | An agent in your browser, or the source is turned off with the reason |
-
-A CAPTCHA is never solved, and a login, paywall or bot challenge is never worked around. The details of each step are
-in the [`source-validator`](https://kings-products.github.io/KingsCareer/agents/source-validator) agent.
+A new source gets the cheapest way of reading that works: a script when one can read it, an agent in your browser when
+none can. The steps and their order are in [How a source is read](How-a-source-is-read).
 
 ## Order of a sweep
 
@@ -39,6 +26,7 @@ files. The exact order is in
 |---|---|
 | Report | Opened before any source is read and updated every minute: a markdown file in your profile, or a Notion page when you configured one, never both |
 | A script that fails | Retried once. When the retry works, the first error is kept and the report lists it |
+| What waited for you | Tick it in the report and ask to continue: the run goes on with only what you ticked |
 | Usage limit | "resume the sweep" continues the same run when the index names a resume command; otherwise run a new sweep yourself |
 
 ## Source scripts
