@@ -12,9 +12,20 @@ The plugin ships one source, LinkedIn. Every other one is yours.
 | Find new ones through the companies your LinkedIn recruiters worked at | "find new sources" |
 | Fix what stopped reading | "repair the scripts" |
 
-A source is read the cheapest way that works: public API or feed, data in the page, plain HTML, the page's own
-calls, and the browser only when nothing else does. A source turned off records why. A CAPTCHA is never solved and
-a login, paywall or bot challenge is never worked around.
+A new source gets the cheapest way of reading that works. `source-check` tries them in this order and stops at the
+first that brings the whole list:
+
+| Order | It tries | The source is then read by |
+|---|---|---|
+| 1 | The public API of a known job board (Greenhouse, Lever, Workday, Gupy…) | A script |
+| 2 | A feed, or data embedded in the page | A script |
+| 3 | The plain HTML of the page | A script |
+| 4 | The page's own calls: it opens the page, finds the request that brings the jobs and repeats it without a browser | A script |
+| 5 | The page rendered in a headless browser, when Playwright is installed | A script, slower |
+| 6 | Nothing above worked | An agent in your browser, or the source is turned off with the reason |
+
+A CAPTCHA is never solved, and a login, paywall or bot challenge is never worked around. The details of each step are
+in the [`source-validator`](https://kings-products.github.io/KingsCareer/agents/source-validator) agent.
 
 ## Order of a sweep
 
@@ -25,7 +36,7 @@ files. The exact order is in
 
 | Behaviour | Detail |
 |---|---|
-| Report | Opened before any source is read and updated after each step: in your report tool, or in a markdown file, never both |
+| Report | Opened before any source is read and updated every minute: a markdown file in your profile, or a Notion page when you configured one, never both |
 | A script that fails | Retried once. When the retry works, the first error is kept and the report lists it |
 | Usage limit | "resume the sweep" continues the same run when the index names a resume command; otherwise run a new sweep yourself |
 
